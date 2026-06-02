@@ -1,0 +1,37 @@
+metadata:
+  project_name: "vCellTCM HFrEF GPCR MVP"
+  disease: "HFrEF"
+  gpcr_targets: "ADRB1,AGTR1,ADORA1"
+  note: "先damage后rescue，示例闭环"
+
+paths:
+  raw_dir: "data/raw"
+  processed_dir: "data/processed"
+  results_dir: "results"
+  templates_dir: "templates"
+  hfref_expression: "hfref_expression.csv"
+  healthy_expression: "healthy_expression.csv"
+  gpcr_panel: "gpcr_panel.csv"
+  compounds_raw: "compounds_raw.csv"
+  energy_gene_sets: "energy_gene_sets.json"
+  known_ligands: "known_ligands.csv"
+  receptor_structures_dir: "data/raw/receptors"
+
+params:
+  random_seed: 42
+  gpcr_targets: ["ADRB1", "AGTR1", "ADORA1"]
+  n_virtual_cells: 1000
+  virtual_population_backend: "scvi"
+  perturbation_backend: "gears"
+  overexpression_fold_change: 2.0
+  perturb_success_fc_threshold: 2.0
+  top_damage_gpcr_k: 2
+  top_compounds_k: 10
+  damage_distance_metric: "euclidean"
+  rescue_distance_metric: "euclidean"
+  compound_direction_scale: 0.30
+  rule_signal_noise: 0.03
+  vina_exhaustiveness: 8
+  vina_num_modes: 8
+  rescue_apply_topn_per_gpcr: 20
+

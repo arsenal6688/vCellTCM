@@ -1,0 +1,7 @@
+{
+  "ATP": ["NDUFS1", "NDUFV1", "ATP5F1A", "ATP5F1B", "PPARGC1A"],
+  "FAO": ["CPT1B", "ACADM", "ACADVL", "PPARA", "PPARGC1A"],
+  "Glycolysis": ["HK2", "PFKM", "ALDOA", "GAPDH", "PKM"],
+  "AMPK": ["PRKAA1", "PRKAB1", "PRKAG2", "SIRT1", "PPARGC1A"]
+}
+

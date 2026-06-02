@@ -1,0 +1,5 @@
+compound_id,name,smiles
+C001,Quercetin,O=c1c(O)c(-c2ccc(O)c(O)c2)oc2cc(O)cc(O)c12
+C002,Berberine,COc1ccc2c(c1)[n+]1ccc3cc(OC)c(OC)cc3c1cc2
+C003,Resveratrol,Oc1ccc(/C=C/c2cc(O)cc(O)c2)cc1
+
