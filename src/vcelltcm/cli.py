@@ -4,53 +4,92 @@ from pathlib import Path
 
 import typer
 
-from .config import load_config
-from .pipeline_steps import (
-    step01_prepare_public_data,
-    step02_build_baseline_states,
-    step03_generate_virtual_population_scvi,
-    step04_simulate_gpcr_overexpression_gears,
-    step05_compute_damage_score,
-    step06_select_high_damage_gpcr,
-    step07_standardize_compounds_rdkit,
-    step08_virtual_screen_priority_gpcr_vina,
-    step09_apply_compound_and_resimulate,
-    step10_compute_rescue_score,
-    step11_build_evidence_chain,
-    step12_generate_cn_report,
-)
+from ._resources import get_default_config_text
+from ._version import __version__
+from .config import load_config, write_default_config
+from .pipeline.runner import STEP_ORDER, run_all_steps, run_step
 
-app = typer.Typer(help="vCellTCM CLI")
+app = typer.Typer(help="vcelltcm command line interface")
+pipeline_app = typer.Typer(help="Run the vcelltcm scientific workflow")
+config_app = typer.Typer(help="Inspect or export bundled configuration files")
 
-STEP_FUNCS = {
-    "01": step01_prepare_public_data,
-    "02": step02_build_baseline_states,
-    "03": step03_generate_virtual_population_scvi,
-    "04": step04_simulate_gpcr_overexpression_gears,
-    "05": step05_compute_damage_score,
-    "06": step06_select_high_damage_gpcr,
-    "07": step07_standardize_compounds_rdkit,
-    "08": step08_virtual_screen_priority_gpcr_vina,
-    "09": step09_apply_compound_and_resimulate,
-    "10": step10_compute_rescue_score,
-    "11": step11_build_evidence_chain,
-    "12": step12_generate_cn_report,
-}
+app.add_typer(pipeline_app, name="pipeline")
+app.add_typer(config_app, name="config")
 
 
-@app.command()
-def run(step: str = typer.Argument(..., help="01..12 or all"), config: Path = typer.Option(..., "--config")) -> None:
-    cfg = load_config(config)
-    if step.lower() == "all":
-        for k in [f"{i:02d}" for i in range(1, 13)]:
-            typer.echo(f"[vCellTCM] running step {k}")
-            STEP_FUNCS[k](cfg)
-        typer.echo("[vCellTCM] done")
+@app.command("version")
+def version() -> None:
+    """Print the installed package version."""
+    typer.echo(__version__)
+
+
+@pipeline_app.command("run")
+def pipeline_run(
+    step: str | None = typer.Option(None, "--step", help="Run one step, for example 01 or 12."),
+    run_all: bool = typer.Option(False, "--all", help="Run the entire pipeline."),
+    config: Path | None = typer.Option(
+        None,
+        "--config",
+        exists=True,
+        file_okay=True,
+        dir_okay=False,
+        resolve_path=True,
+        help="Path to a pipeline YAML config. Defaults to the bundled config.",
+    ),
+    workdir: Path = typer.Option(
+        Path("."),
+        "--workdir",
+        file_okay=False,
+        dir_okay=True,
+        resolve_path=True,
+        help="Project root used to resolve relative data/results paths.",
+    ),
+) -> None:
+    """Run one pipeline step or all pipeline steps."""
+    if run_all and step is not None:
+        raise typer.BadParameter("Use either --all or --step, not both.")
+    if not run_all and step is None:
+        raise typer.BadParameter("Provide --step or pass --all.")
+
+    cfg = load_config(config, project_root=workdir)
+    if run_all:
+        run_all_steps(cfg)
+        typer.echo("[vcelltcm] pipeline completed")
         return
-    if step not in STEP_FUNCS:
-        raise typer.BadParameter(f"Unknown step `{step}`")
-    STEP_FUNCS[step](cfg)
-    typer.echo(f"[vCellTCM] step {step} done")
+
+    assert step is not None
+    run_step(step, cfg)
+    typer.echo(f"[vcelltcm] step {step} completed")
+
+
+@pipeline_app.command("list-steps")
+def list_steps() -> None:
+    """List available numbered workflow steps."""
+    for step_id in STEP_ORDER:
+        typer.echo(step_id)
+
+
+@config_app.command("show-default")
+def show_default() -> None:
+    """Print the bundled default YAML configuration."""
+    typer.echo(get_default_config_text(), nl=False)
+
+
+@config_app.command("write-default")
+def write_default(
+    output: Path = typer.Option(
+        Path("config/mvp_hfref.yaml"),
+        "--output",
+        file_okay=True,
+        dir_okay=False,
+        resolve_path=True,
+        help="Destination path for the bundled config.",
+    ),
+    force: bool = typer.Option(False, "--force", help="Overwrite the destination if it already exists."),
+) -> None:
+    """Write the bundled default YAML configuration to disk."""
+    dest = write_default_config(output, force=force)
+    typer.echo(f"[vcelltcm] wrote default config to {dest}")
 
 
 if __name__ == "__main__":

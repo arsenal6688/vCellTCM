@@ -1,4 +1,10 @@
-﻿.codex_tmp/
+.codex_tmp/
 __pycache__/
 *.pyc
-
+.pytest_cache/
+.ruff_cache/
+.coverage
+build/
+dist/
+docs/_build/
+src/*.egg-info/

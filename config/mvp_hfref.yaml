@@ -1,8 +1,8 @@
-metadata:
+﻿metadata:
   project_name: "vCellTCM HFrEF GPCR MVP"
   disease: "HFrEF"
   gpcr_targets: "ADRB1,AGTR1,ADORA1"
-  note: "先damage后rescue，示例闭环"
+  note: "先 damage 再 rescue，形成最小闭环"
 
 paths:
   raw_dir: "data/raw"
@@ -34,4 +34,3 @@ params:
   vina_exhaustiveness: 8
   vina_num_modes: 8
   rescue_apply_topn_per_gpcr: 20
-

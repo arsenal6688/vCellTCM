@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
@@ -16,11 +16,11 @@
 </head>
 <body>
   <h1>vCellTCM HFrEF 干实验筛选报告（MVP）</h1>
-  <p class="small">疾病：{{ metadata.disease }} ｜ GPCR：{{ metadata.gpcr_targets }} ｜ 说明：{{ metadata.note }}</p>
+  <p class="small">疾病：{{ metadata.disease }} | GPCR：{{ metadata.gpcr_targets }} | 说明：{{ metadata.note }}</p>
 
   <div class="card">
-    <h2>一、阶段1：破坏性 GPCR（damage）</h2>
-    <p>分值越高表示该 GPCR 过表达后，能量代谢通路离健康状态更远，破坏性更强。</p>
+    <h2>一、破坏性 GPCR 排名（damage）</h2>
+    <p>分值越高，说明该 GPCR 过表达后，系统状态离健康参考更远，破坏性更强。</p>
     <table>
       <thead>
         <tr>
@@ -31,12 +31,12 @@
         </tr>
       </thead>
       <tbody>
-      {% for r in damage_top %}
+      {% for row in damage_top %}
         <tr>
-          <td>{{ r.gpcr }}</td>
-          <td>{{ "%.4f"|format(r.damage_score) }}</td>
-          <td>{{ "%.4f"|format(r.distance_perturbed_to_healthy) }}</td>
-          <td>{{ "%.4f"|format(r.distance_disease_to_healthy) }}</td>
+          <td>{{ row.gpcr }}</td>
+          <td>{{ "%.4f"|format(row.damage_score) }}</td>
+          <td>{{ "%.4f"|format(row.distance_perturbed_to_healthy) }}</td>
+          <td>{{ "%.4f"|format(row.distance_disease_to_healthy) }}</td>
         </tr>
       {% endfor %}
       </tbody>
@@ -44,8 +44,8 @@
   </div>
 
   <div class="card">
-    <h2>二、阶段2：候选成分救援（rescue）</h2>
-    <p>分值越高表示候选成分越能把“高破坏GPCR状态”往健康方向拉回。</p>
+    <h2>二、候选成分救援排名（rescue）</h2>
+    <p>分值越高，说明候选成分越可能把高破坏状态拉回到健康方向。</p>
     <table>
       <thead>
         <tr>
@@ -57,13 +57,13 @@
         </tr>
       </thead>
       <tbody>
-      {% for r in validated_top %}
+      {% for row in validated_top %}
         <tr>
-          <td>{{ r.gpcr }}</td>
-          <td>{{ r.compound_id }}</td>
-          <td>{{ r.name }}</td>
-          <td>{{ "%.4f"|format(r.gpcr_effect_score) }}</td>
-          <td>{{ "%.4f"|format(r.rescue_score) }}</td>
+          <td>{{ row.gpcr }}</td>
+          <td>{{ row.compound_id }}</td>
+          <td>{{ row.name }}</td>
+          <td>{{ "%.4f"|format(row.gpcr_effect_score) }}</td>
+          <td>{{ "%.4f"|format(row.rescue_score) }}</td>
         </tr>
       {% endfor %}
       </tbody>
@@ -73,9 +73,9 @@
   <div class="card">
     <h2>三、建议湿实验验证清单</h2>
     <ol>
-      <li>优先对 damage_score 最高的 GPCR 做过表达细胞实验复核。</li>
-      <li>对每个优先 GPCR 选 rescue_score 前3的成分做剂量梯度验证。</li>
-      <li>同步检测能量代谢核心指标（ATP、FAO、糖酵解、AMPK轴）。</li>
+      <li>优先验证 damage_score 最高的 GPCR 过表达模型。</li>
+      <li>对每个高优先级 GPCR 的前列候选成分做剂量梯度实验。</li>
+      <li>同步检测 ATP、脂肪酸氧化、糖酵解和 AMPK 轴等能量代谢指标。</li>
     </ol>
   </div>
 

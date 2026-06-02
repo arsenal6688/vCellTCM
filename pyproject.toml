@@ -3,7 +3,7 @@ requires = ["setuptools>=69", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "vCellTCM"
+name = "vcelltcm"
 version = "0.1.0"
 description = "Dry-lab GPCR perturbation and rescue screening workflow for HFrEF virtual cells"
 readme = "README.md"
@@ -12,6 +12,17 @@ license = {text = "MIT"}
 authors = [
   {name = "vcelltcm team"}
 ]
+keywords = ["bioinformatics", "single-cell", "gpcr", "workflow", "drug-screening"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Science/Research",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Scientific/Engineering :: Bio-Informatics",
+]
+urls = {Homepage = "https://github.com/arsenal6688/vCellTCM", Repository = "https://github.com/arsenal6688/vCellTCM"}
 dependencies = [
   "anndata>=0.10",
   "numpy>=1.24",
@@ -30,12 +41,48 @@ dependencies = [
 singlecell = ["scanpy>=1.9", "scvi-tools>=1.1", "decoupler>=1.7"]
 chem = ["rdkit>=2023.9", "vina>=1.2.5"]
 perturb = ["torch>=2.2", "torch-geometric>=2.5", "cell-gears>=0.0.2"]
+test = [
+  "pytest>=8.0",
+  "pytest-cov>=5.0",
+]
+docs = [
+  "sphinx>=7.2",
+]
+dev = [
+  "build>=1.2",
+  "pytest>=8.0",
+  "pytest-cov>=5.0",
+  "ruff>=0.5",
+  "mypy>=1.10",
+  "sphinx>=7.2",
+]
 
 [project.scripts]
-vCellTCM = "vcelltcm.cli:app"
+vcelltcm = "vcelltcm.cli:app"
 
 [tool.setuptools]
 package-dir = {"" = "src"}
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+vcelltcm = ["resources/config/*.yaml", "resources/templates/*.j2"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I"]
+ignore = ["E501"]
+
+[tool.coverage.run]
+source = ["vcelltcm"]
+
+[tool.coverage.report]
+show_missing = true

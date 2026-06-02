@@ -6,6 +6,8 @@ from typing import Dict, List
 
 import yaml
 
+from ._resources import get_default_config_text, write_default_config_file
+
 
 @dataclass
 class Paths:
@@ -48,22 +50,34 @@ class PipelineConfig:
     paths: Paths = field(default_factory=Paths)
     params: Params = field(default_factory=Params)
     metadata: Dict[str, str] = field(default_factory=dict)
+    project_root: Path = field(default_factory=lambda: Path(".").resolve())
+    config_path: Path | None = None
+
+    def resolve_path(self, value: str | Path) -> Path:
+        path = Path(value)
+        if path.is_absolute():
+            return path
+        return (self.project_root / path).resolve()
 
     @property
     def raw_dir(self) -> Path:
-        return Path(self.paths.raw_dir)
+        return self.resolve_path(self.paths.raw_dir)
 
     @property
     def processed_dir(self) -> Path:
-        return Path(self.paths.processed_dir)
+        return self.resolve_path(self.paths.processed_dir)
 
     @property
     def results_dir(self) -> Path:
-        return Path(self.paths.results_dir)
+        return self.resolve_path(self.paths.results_dir)
 
     @property
     def templates_dir(self) -> Path:
-        return Path(self.paths.templates_dir)
+        return self.resolve_path(self.paths.templates_dir)
+
+    @property
+    def receptor_structures_dir(self) -> Path:
+        return self.resolve_path(self.paths.receptor_structures_dir)
 
 
 def _merge_dataclass(dc_obj, payload: dict):
@@ -73,10 +87,18 @@ def _merge_dataclass(dc_obj, payload: dict):
     return dc_obj
 
 
-def load_config(path: str | Path) -> PipelineConfig:
+def load_config(path: str | Path | None = None, project_root: str | Path | None = None) -> PipelineConfig:
     cfg = PipelineConfig()
-    with Path(path).open("r", encoding="utf-8") as f:
-        payload = yaml.safe_load(f) or {}
+    cfg.project_root = Path(project_root).resolve() if project_root is not None else Path.cwd().resolve()
+
+    if path is None:
+        payload = yaml.safe_load(get_default_config_text()) or {}
+        cfg.config_path = None
+    else:
+        cfg.config_path = Path(path).resolve()
+        with cfg.config_path.open("r", encoding="utf-8") as f:
+            payload = yaml.safe_load(f) or {}
+
     if "paths" in payload:
         _merge_dataclass(cfg.paths, payload["paths"])
     if "params" in payload:
@@ -84,4 +106,8 @@ def load_config(path: str | Path) -> PipelineConfig:
     if "metadata" in payload and isinstance(payload["metadata"], dict):
         cfg.metadata = payload["metadata"]
     return cfg
+
+
+def write_default_config(output: str | Path, force: bool = False) -> Path:
+    return write_default_config_file(Path(output), force=force)
 
